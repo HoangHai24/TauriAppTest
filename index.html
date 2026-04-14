@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'"
+    />
+    <title>Tauri WebView App</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Titlebar -->
+      <div class="titlebar" data-tauri-drag-region>
+        <div class="titlebar-left">
+          <div class="app-icon">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="app-title">WebView Browser</span>
+        </div>
+        <div class="titlebar-right" id="window-controls">
+          <button class="titlebar-btn minimize" id="btn-minimize" title="Thu nhỏ">
+            <svg viewBox="0 0 12 12"><rect x="1" y="5.5" width="10" height="1" fill="currentColor"/></svg>
+          </button>
+          <button class="titlebar-btn maximize" id="btn-maximize" title="Phóng to">
+            <svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+          </button>
+          <button class="titlebar-btn close" id="btn-close" title="Đóng">
+            <svg viewBox="0 0 12 12"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="main-content">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+          <div class="sidebar-header">
+            <span>Bookmarks</span>
+            <button class="icon-btn" id="btn-toggle-sidebar" title="Ẩn sidebar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 19l-7-7 7-7M18 19l-7-7 7-7"/>
+              </svg>
+            </button>
+          </div>
+          <div class="bookmark-list" id="bookmark-list">
+            <!-- Populated by JS -->
+          </div>
+          <button class="add-bookmark-btn" id="btn-add-bookmark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            Thêm bookmark
+          </button>
+        </div>
+
+        <!-- Browser Area -->
+        <div class="browser-area">
+          <!-- Navigation Bar -->
+          <div class="navbar">
+            <div class="nav-controls">
+              <button class="nav-btn" id="btn-back" title="Quay lại" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M19 12H5M12 5l-7 7 7 7"/>
+                </svg>
+              </button>
+              <button class="nav-btn" id="btn-forward" title="Tiến tới" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </button>
+              <button class="nav-btn" id="btn-refresh" title="Tải lại">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M23 4v6h-6M1 20v-6h6"/>
+                  <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+                </svg>
+              </button>
+              <button class="nav-btn" id="btn-home" title="Trang chủ">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                  <polyline points="9,22 9,12 15,12 15,22"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="url-bar-wrapper">
+              <div class="url-icon" id="url-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/>
+                </svg>
+              </div>
+              <input
+                type="text"
+                id="url-input"
+                class="url-input"
+                placeholder="Nhập URL hoặc tìm kiếm..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button class="url-go-btn" id="btn-go" title="Điều hướng">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="nav-actions">
+              <button class="icon-btn" id="btn-bookmark-page" title="Bookmark trang này">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>
+                </svg>
+              </button>
+              <button class="icon-btn" id="btn-toggle-sidebar-show" title="Hiện sidebar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M13 5l7 7-7 7M6 5l7 7-7 7"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- WebView Container -->
+          <div class="webview-container" id="webview-container">
+            <!-- Home Page -->
+            <div class="home-page" id="home-page">
+              <div class="home-content">
+                <div class="home-logo">
+                  <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="40" cy="40" r="38" stroke="url(#grad1)" stroke-width="4"/>
+                    <path d="M40 10L10 25L40 40L70 25L40 10Z" fill="url(#grad2)" opacity="0.9"/>
+                    <path d="M10 55L40 70L70 55" stroke="url(#grad1)" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M10 40L40 55L70 40" stroke="url(#grad1)" stroke-width="3" stroke-linejoin="round" opacity="0.6"/>
+                    <defs>
+                      <linearGradient id="grad1" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#667eea"/>
+                        <stop offset="100%" stop-color="#764ba2"/>
+                      </linearGradient>
+                      <linearGradient id="grad2" x1="10" y1="10" x2="70" y2="40" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#667eea"/>
+                        <stop offset="100%" stop-color="#764ba2"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+                <h1>Tauri WebView Browser</h1>
+                <p>Trình duyệt nhúng đa nền tảng được xây dựng với Tauri</p>
+
+                <div class="search-bar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+                  </svg>
+                  <input type="text" id="home-search" placeholder="Tìm kiếm hoặc nhập địa chỉ web..." autocomplete="off"/>
+                  <button id="btn-home-search">Tìm kiếm</button>
+                </div>
+
+                <div class="quick-links" id="quick-links">
+                  <div class="quick-link" data-url="https://www.google.com">
+                    <div class="ql-icon" style="background: #4285F4">G</div>
+                    <span>Google</span>
+                  </div>
+                  <div class="quick-link" data-url="https://github.com">
+                    <div class="ql-icon" style="background: #24292e">
+                      <svg viewBox="0 0 24 24" fill="white" width="20" height="20"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+                    </div>
+                    <span>GitHub</span>
+                  </div>
+                  <div class="quick-link" data-url="https://tauri.app">
+                    <div class="ql-icon" style="background: linear-gradient(135deg, #FFC131, #24C8DB)">T</div>
+                    <span>Tauri</span>
+                  </div>
+                  <div class="quick-link" data-url="https://www.youtube.com">
+                    <div class="ql-icon" style="background: #FF0000">
+                      <svg viewBox="0 0 24 24" fill="white" width="20" height="20"><path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+                    </div>
+                    <span>YouTube</span>
+                  </div>
+                  <div class="quick-link" data-url="https://stackoverflow.com">
+                    <div class="ql-icon" style="background: #F48024">SO</div>
+                    <span>Stack Overflow</span>
+                  </div>
+                  <div class="quick-link" data-url="https://developer.mozilla.org">
+                    <div class="ql-icon" style="background: #000">MDN</div>
+                    <span>MDN Web Docs</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Actual WebView (iframe for demo - in real Tauri app this is native webview) -->
+            <webview
+              id="main-webview"
+              class="main-webview hidden"
+              src="about:blank"
+              allowpopups
+            ></webview>
+
+            <!-- Loading Overlay -->
+            <div class="loading-overlay hidden" id="loading-overlay">
+              <div class="spinner"></div>
+              <span>Đang tải...</span>
+            </div>
+          </div>
+
+          <!-- Status Bar -->
+          <div class="statusbar">
+            <span id="status-text">Sẵn sàng</span>
+            <div class="statusbar-right">
+              <span id="page-title"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
